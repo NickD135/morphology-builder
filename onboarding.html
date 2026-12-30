@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word Labs – Get Started</title>
+  <link rel="stylesheet" href="wordlab-common.css?v=20261031">
+  <style>
+    :root{
+      --bg:#0f172a; --panel:#1e293b; --panel-2:#233352;
+      --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.14);
+      --text-primary:#e2e8f0; --text-secondary:#94a3b8; --text-bright:#fff; --muted:#64748b;
+      --indigo:#6366f1; --indigo-2:#818cf8; --indigo-3:#a5b4fc; --indigo-soft:rgba(99,102,241,.15);
+      --green:#4ade80; --cyan:#22d3ee; --bad:#f87171;
+    }
+    body{
+      font-family:'Lexend',sans-serif;
+      background:linear-gradient(180deg,#0d0b1a 0%,#110f1e 50%,#0d0b1a 100%);
+      color:var(--text-primary);
+      min-height:100vh;
+      display:flex; flex-direction:column;
+    }
+
+    /* Progress bar */
+    .progress{ max-width:420px; margin:32px auto 0; padding:0 20px; }
+    .progressBar{ display:flex; align-items:flex-start; gap:0; }
+    .progressStep{ display:flex; flex-direction:column; align-items:center; gap:8px; flex:0 0 64px; }
+    .progressDot{
+      width:36px; height:36px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:14px; font-weight:900;
+      border:2px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04);
+      color:var(--text-secondary); transition:all .3s; flex-shrink:0;
+    }
+    .progressDot.active{ border-color:var(--indigo); background:var(--indigo); color:#fff; box-shadow:0 6px 16px rgba(99,102,241,.35); }
+    .progressDot.done{ border-color:var(--green); background:var(--green); color:#0a1224; }
+    .progressLabel{ font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); text-align:center; white-space:nowrap; }
+    .progressLabel.active{ color:var(--indigo-3); }
+    .progressLabel.done{ color:#86efac; }
+    .progressLine{ height:2px; background:rgba(255,255,255,.08); flex:1; margin-top:17px; transition:background .3s; }
+    .progressLine.done{ background:var(--green); }
+
+    /* Card */
+    .card{
+      background:var(--panel); border:1px solid var(--line-strong); border-radius:24px;
+      padding:40px 38px; max-width:600px; margin:28px auto 48px;
+      box-shadow:0 8px 32px rgba(0,0,0,.25);
+      position:relative; overflow:hidden;
+    }
+    .card::before{ content:''; position:absolute; top:-40%; right:-10%; width:340px; height:340px; border-radius:50%; background:radial-gradient(circle,rgba(99,102,241,.1) 0%,transparent 70%); pointer-events:none; }
+    .card > *{ position:relative; z-index:1; }
+    .stepTitle{ font-size:28px; font-weight:900; color:var(--text-bright); letter-spacing:-.02em; line-height:1.1; margin-bottom:10px; }
+    .stepSub{ font-size:14px; font-weight:600; color:var(--text-secondary); margin-bottom:28px; line-height:1.6; }
+    .stepSub strong{ color:var(--indigo-3); font-weight:800; }
+
+    .field{ display:flex; flex-direction:column; gap:7px; margin-bottom:18px; }
+    .field label{ font-size:13px; font-weight:700; color:#cbd5e1; }
+    .field input, .field textarea{
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:12px;
+      padding:14px 16px; font-size:15px;
+      font-family:'Lexend',sans-serif; font-weight:600;
+      color:var(--text-primary); outline:none;
+      transition:border-color .15s, box-shadow .15s;
+      min-height:48px;
+    }
+    .field input::placeholder, .field textarea::placeholder{ color:#475569; font-weight:500; }
+    .field input:focus, .field textarea:focus{ border-color:var(--indigo); box-shadow:0 0 0 3px rgba(99,102,241,.15); }
+    .field textarea{ resize:vertical; min-height:150px; }
+    .field .hint{ font-size:12px; color:var(--text-secondary); font-weight:600; }
+
+    .primaryBtn{
+      width:100%; border:none;
+      background:var(--indigo); color:#fff;
+      font-family:'Lexend',sans-serif; font-weight:900; font-size:14px;
+      padding:16px; border-radius:14px; cursor:pointer;
+      text-transform:uppercase; letter-spacing:.06em;
+      box-shadow:0 8px 20px rgba(99,102,241,.35);
+      transition:transform .1s, box-shadow .15s;
+      margin-top:6px; min-height:52px;
+    }
+    .primaryBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 12px 28px rgba(99,102,241,.45); }
+    .primaryBtn:disabled{ opacity:.5; cursor:default; transform:none; }
+
+    .secondaryBtn{
+      width:100%; border:1.5px solid rgba(255,255,255,.14); background:transparent;
+      color:var(--text-secondary);
+      font-family:'Lexend',sans-serif; font-weight:800; font-size:13px;
+      padding:13px; border-radius:12px; cursor:pointer; margin-top:8px;
+      transition:all .15s;
+    }
+    .secondaryBtn:hover{ background:rgba(255,255,255,.05); color:var(--text-bright); border-color:var(--indigo-2); }
+
+    .errMsg{
+      background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.3);
+      border-radius:12px; padding:12px 16px;
+      font-size:13px; font-weight:700; color:#fca5a5;
+      margin-bottom:18px; display:none;
+    }
+    .errMsg.show{ display:block; }
+
+    /* Student list preview */
+    .studentPreview{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 20px; }
+    .studentChip{
+      background:var(--indigo-soft); border:1px solid rgba(99,102,241,.3);
+      color:var(--indigo-3); border-radius:999px;
+      padding:6px 14px; font-size:13px; font-weight:800;
+    }
+
+    /* Login code cards */
+    .codeGrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 22px; }
+    .codeCard{
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1);
+      border-radius:14px; padding:14px 12px; text-align:center;
+    }
+    .codeName{ font-size:13px; font-weight:800; color:var(--text-bright); margin-bottom:6px; }
+    .codeVal{
+      font-size:24px; font-weight:900; color:var(--indigo-3);
+      letter-spacing:.2em; background:var(--indigo-soft);
+      border:1px solid rgba(99,102,241,.25);
+      border-radius:10px; padding:8px 12px; display:inline-block;
+      font-family:'SF Mono',ui-monospace,monospace;
+    }
+
+    /* Step 4 class code banner */
+    .classCodeBanner{
+      background:linear-gradient(135deg,rgba(99,102,241,.12) 0%,rgba(34,211,238,.08) 100%);
+      border:1px solid rgba(99,102,241,.3); border-radius:14px;
+      padding:16px 18px; margin-bottom:18px;
+      display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    }
+    .classCodeBanner-label{ font-size:10px; font-weight:900; text-transform:uppercase; letter-spacing:.12em; color:var(--text-secondary); margin-bottom:2px; }
+    .classCodeBanner-value{ font-size:22px; font-weight:900; color:var(--text-bright); letter-spacing:.15em; font-family:'SF Mono',ui-monospace,monospace; }
+    .classCodeBanner-host{ font-size:11px; font-weight:700; color:var(--text-secondary); }
+    .classCodeBanner-host strong{ color:var(--indigo-3); font-weight:900; }
+
+    /* Set-up form */
+    h1.stepTitle{ margin-top:0; }
+    .hint{ font-size:12.5px; color:var(--text-secondary); font-weight:500; line-height:1.55; margin-top:8px; }
+    .years{ border:0; padding:0; margin:0 0 22px; }
+    .years legend{ font-size:13px; font-weight:700; color:#cbd5e1; padding:0; margin-bottom:8px; }
+    .yearRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .yearRow input{ position:absolute; opacity:0; }
+    .yearRow label{ position:relative; }
+    .yearRow span{ display:grid; place-items:center; min-height:48px; border:1.5px solid rgba(255,255,255,.14); border-radius:12px; font-size:14px; font-weight:700; color:var(--text-primary); cursor:pointer; text-align:center; }
+    .yearRow label:hover span{ border-color:var(--indigo-2); }
+    .yearRow input:checked + span{ background:var(--indigo-soft); border-color:var(--indigo-2); color:#fff; }
+    .yearRow input:focus-visible + span{ outline:3px solid #a5b4fc; outline-offset:2px; }
+    .modePick{ display:grid; grid-template-columns:1fr 1fr; gap:4px; background:rgba(0,0,0,.22); border-radius:14px; padding:4px; margin:18px 0 22px; }
+    .modePick button{ border:0; background:transparent; color:var(--text-secondary); font:700 14px 'Lexend',sans-serif; min-height:44px; border-radius:11px; cursor:pointer; }
+    .modePick button[aria-pressed=true]{ background:#334766; color:#fff; }
+    .fileLink{ color:var(--indigo-3) !important; font-weight:700; text-decoration:underline; cursor:pointer; }
+    .nameCheck{ background:rgba(251,191,36,.1); border:1px solid rgba(251,191,36,.35); border-radius:12px; padding:14px 16px; margin-bottom:18px; font-size:13.5px; font-weight:600; color:#fde68a; line-height:1.5; }
+    .nameCheck p{ margin:0 0 10px; }
+    .previewCount{ font-size:13px; font-weight:700; color:#cbd5e1; }
+    .secondaryBtn.inline{ width:auto; margin:0; padding:0 18px; min-height:44px; color:var(--text-bright); }
+    .linkBtn{ border:0; background:none; color:#fde68a; text-decoration:underline; font:600 13px 'Lexend',sans-serif; min-height:44px; padding:0 12px; cursor:pointer; }
+    .classCodeBanner{ justify-content:space-between; }
+    .codes{ margin-top:20px; font-size:13.5px; font-weight:700; color:var(--indigo-3); }
+    .codes summary{ cursor:pointer; min-height:32px; }
+    .nextTitle{ font-size:16px; font-weight:800; color:#fff; margin:26px 0 8px; }
+    .nextList{ margin:0; padding-left:18px; display:grid; gap:8px; font-size:14px; font-weight:500; color:#cbd5e1; line-height:1.55; }
+    .nextList a{ color:var(--indigo-3); font-weight:700; }
+
+    @media(max-width:640px){
+      .yearRow{ grid-template-columns:repeat(2,1fr); }
+      .card{ padding:28px 22px; margin:20px 16px 32px; border-radius:20px; }
+      .stepTitle{ font-size:22px; }
+      .stepSub{ font-size:13px; margin-bottom:22px; }
+      .progress{ margin:22px auto 0; }
+      .progressDot{ width:30px; height:30px; font-size:12px; }
+      .progressLabel{ font-size:8px; letter-spacing:.04em; }
+      .progressStep{ flex-basis:52px; }
+      .progressLine{ margin-top:14px; }
+      .field textarea{ min-height:120px; }
+      .codeGrid{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<header class="header" role="banner">
+  <div class="headerInner">
+    <a href="landing.html" class="brand">
+      <div class="brandIcon">🧪</div>
+      <div>
+        <span class="brandName">Word Labs</span>
+        <span style="display:block;font-size:9px;text-transform:uppercase;letter-spacing:.22em;color:var(--text-secondary);font-weight:800;margin-top:1px;">Get Started</span>
+      </div>
+    </a>
+    <nav role="navigation" aria-label="Main navigation">
+      <a href="landing.html" class="topBtn">I'll do this later</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Progress bar -->
+<div class="progress" id="main-content">
+  <div class="progressBar">
+    <div class="progressStep">
+      <div class="progressDot active" id="dot1">1</div>
+      <div class="progressLabel active" id="lbl1">Class</div>
+    </div>
+    <div class="progressLine" id="line1"></div>
+    <div class="progressStep">
+      <div class="progressDot" id="dot2">2</div>
+      <div class="progressLabel" id="lbl2">Students</div>
+    </div>
+    <div class="progressLine" id="line2"></div>
+    <div class="progressStep">
+      <div class="progressDot" id="dot3">3</div>
+      <div class="progressLabel" id="lbl3">Play</div>
+    </div>
+  </div>
+</div>
+
+<div id="stepContainer" role="main"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="wordlab-stage.js"></script>
+<script src="wordlab-data.js?v=20261231c"></script>
+<script src="wordlab-setup.js?v=20261231"></script>
+<script>
+// Three steps: name the class, add students, play. The school name was typed at sign-up, so it is
+// only asked for here when it's missing. Leaving part way is fine: the page picks up at the first
+// thing still to do.
+const esc = WordLabData.escapeHtml;
+let schoolName = '', schoolId = '', className = '', classCode = '', classId = '';
+let students = [];   // [{id, name, student_code}]
+let mode = 'names', busy = false;
+
+function setProgress(active) {
+  for (let i = 1; i <= 3; i++) {
+    const state = i < active ? ' done' : i === active ? ' active' : '';
+    const dot = document.getElementById('dot' + i);
+    dot.className = 'progressDot' + state;
+    dot.textContent = i < active ? '✓' : i;
+    document.getElementById('lbl' + i).className = 'progressLabel' + state;
+    if (i < 3) document.getElementById('line' + i).className = 'progressLine' + (i < active ? ' done' : '');
+  }
+}
+
+const steps = {
+  1: () => `
+    <form class="card" id="classForm" novalidate>
+      <h1 class="stepTitle">Name your class</h1>
+      <p class="stepSub">${schoolName ? 'At <strong>' + esc(schoolName) + '</strong>. ' : ''}We'll make a class code for your students to log in with.</p>
+      <div class="errMsg" id="err" role="alert"></div>
+      ${schoolName ? '' : `<div class="field">
+        <label for="schoolInput">School name</label>
+        <input type="text" id="schoolInput" placeholder="e.g. Riverside Public School" autocomplete="organization" maxlength="120">
+      </div>`}
+      <div class="field">
+        <label for="classNameInput">Class name</label>
+        <input type="text" id="classNameInput" placeholder="e.g. 6D" autocomplete="off" maxlength="60" value="${esc(className)}">
+      </div>
+      <fieldset class="years">
+        <legend>Which year are they in?</legend>
+        <div class="yearRow">${WLSetup.YEARS.map(y => `<label><input type="radio" name="year" value="${y.id}"><span>${y.label}</span></label>`).join('')}</div>
+        <p class="hint">Sets the words they start with. You can change any student's level later.</p>
+      </fieldset>
+      <button class="primaryBtn" type="submit">Create class</button>
+    </form>`,
+
+  2: () => `
+    <form class="card" id="studentForm" novalidate>
+      <h1 class="stepTitle">Add students to ${esc(className)}</h1>
+      <div class="modePick" role="group" aria-label="How to add students">
+        <button type="button" data-mode="names" aria-pressed="${mode === 'names'}">I have their names</button>
+        <button type="button" data-mode="numbers" aria-pressed="${mode === 'numbers'}">Start without names</button>
+      </div>
+      <div class="errMsg" id="err" role="alert"></div>
+      ${mode === 'names' ? `
+      <div class="field">
+        <label for="namesInput">First names, one on each line</label>
+        <textarea id="namesInput" placeholder="Emma&#10;Liam&#10;Olivia" aria-describedby="namesHint"></textarea>
+        <div class="hint" id="namesHint">Paste straight from your class list, or <label class="fileLink" tabindex="0">choose a CSV file<input type="file" accept=".csv,.txt" id="csvFile" hidden></label>. We only keep first names.</div>
+      </div>
+      <div class="nameCheck" id="nameCheck" hidden></div>
+      <div id="previewWrap" hidden>
+        <div class="previewCount" id="previewCount" aria-live="polite"></div>
+        <div class="studentPreview" id="previewChips"></div>
+      </div>
+      <button class="primaryBtn" type="submit">Add students</button>` : `
+      <p class="stepSub">We'll make numbered logins (Student 1, Student 2 and so on). Swap in first names later in Class Setup, and nobody loses their progress.</p>
+      <div class="field">
+        <label for="countInput">How many students?</label>
+        <input type="number" id="countInput" min="1" max="40" value="25" inputmode="numeric">
+      </div>
+      <button class="primaryBtn" type="submit">Make their logins</button>`}
+    </form>`,
+
+  3: () => `
+    <div class="card">
+      <h1 class="stepTitle">${esc(className)} is ready</h1>
+      <p class="stepSub">${students.length} ${students.length === 1 ? 'student has a login' : 'students have logins'}. Print their cards, then put the login steps on your board.</p>
+      <div class="classCodeBanner">
+        <div>
+          <div class="classCodeBanner-label">Class code</div>
+          <div class="classCodeBanner-value">${esc(classCode)}</div>
+        </div>
+        <button type="button" class="secondaryBtn inline" id="boardBtn">Show on the board</button>
+      </div>
+      <button class="primaryBtn" type="button" id="printBtn">Print login cards</button>
+      <button class="secondaryBtn" type="button" id="tryBtn">See it as a student first</button>
+      <div class="errMsg" id="err" role="alert" style="margin-top:14px;"></div>
+      <details class="codes"><summary>See everyone's codes</summary>
+        <div class="codeGrid">${students.map(s => `<div class="codeCard"><div class="codeName">${esc(s.name)}</div><div class="codeVal">${esc(s.student_code)}</div></div>`).join('')}</div>
+      </details>
+      <h2 class="nextTitle">After their first round</h2>
+      <ul class="nextList">
+        <li><a href="dashboard.html">Open your dashboard</a> to see what each student got right and wrong.</li>
+        <li><a href="teacher-resources.html">Browse slides and worksheets</a> to teach a prefix, suffix or root before they practise it.</li>
+      </ul>
+    </div>`
+};
+
+function renderStep(n) {
+  setProgress(n);
+  document.getElementById('stepContainer').innerHTML = steps[n]();
+  const first = document.querySelector('#stepContainer input[type=text], #stepContainer textarea, #stepContainer input[type=number]');
+  if (first) first.focus();
+  if (n === 3) {
+    document.getElementById('printBtn').addEventListener('click', () => WLSetup.printCards(async () => ({ school: schoolName, name: className, code: classCode, students })));
+    document.getElementById('boardBtn').addEventListener('click', () => WLSetup.showBoard(className, classCode));
+    document.getElementById('tryBtn').addEventListener('click', async e => {
+      e.target.disabled = true;
+      try { await WLSetup.playAsStudent(classId); }
+      catch (x) { showErr(x.message || 'Could not open the student view. Please try again.'); e.target.disabled = false; }
+    });
+  }
+}
+
+function showErr(msg) {
+  const el = document.getElementById('err');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('show', !!msg);
+}
+
+// One click, one request: the button is held while a step saves
+async function saving(label, run) {
+  if (busy) return;
+  busy = true;
+  showErr('');
+  const btn = document.querySelector('#stepContainer .primaryBtn'), text = btn.textContent;
+  btn.disabled = true; btn.textContent = label;
+  try { await run(); }
+  catch (e) {
+    showErr(e.message || 'That didn\'t save. Please try again.');
+    btn.disabled = false; btn.textContent = text;
+  }
+  busy = false;
+}
+
+function submitClass() {
+  const name = document.getElementById('classNameInput').value.trim();
+  const schoolEl = document.getElementById('schoolInput');
+  const year = document.querySelector('input[name=year]:checked');
+  if (schoolEl && !schoolEl.value.trim()) return showErr('Please enter your school name.');
+  if (!name) return showErr('Please enter a class name.');
+  if (!year) return showErr('Please choose a year.');
+  const stage = WLSetup.stageForYear(year.value);
+  return saving('Creating...', async () => {
+    if (schoolEl && schoolId) {
+      const { error } = await WordLabData._sb().from('schools').update({ name: schoolEl.value.trim() }).eq('id', schoolId);
+      if (error && error.code === '23505') throw new Error("Another school already has that name and postcode. If it's your school, ask a colleague for its invite code.");
+      if (error) throw error;
+      schoolName = schoolEl.value.trim();
+    }
+    if (!classId) classId = await WordLabData.createClass(name, '', '', []);
+    const made = (await WordLabData.getClasses()).find(c => c.id === classId);
+    className = name;
+    classCode = made ? made.class_code : '';
+    // Kept on the class, so students added later start on the same level
+    await WordLabData.saveClassSettings(classId, { startStage: stage });
+    renderStep(2);
+  });
+}
+
+let names = [];      // what will be added
+let surnamesOk = false;
+function readNames(text) {
+  names = WLSetup.parseNames(text);
+  surnamesOk = false;
+  showNames();
+}
+function showNames() {
+  const wrap = document.getElementById('previewWrap'), chips = document.getElementById('previewChips');
+  wrap.hidden = !names.length;
+  document.getElementById('previewCount').textContent = names.length + (names.length === 1 ? ' student' : ' students');
+  chips.textContent = '';
+  names.forEach(n => {
+    const chip = document.createElement('span');
+    chip.className = 'studentChip'; chip.textContent = n;
+    chips.appendChild(chip);
+  });
+  const box = document.getElementById('nameCheck'), long = names.filter(WLSetup.looksLikeSurname);
+  box.hidden = surnamesOk || !long.length;
+  if (box.hidden) return;
+  box.textContent = '';
+  const p = document.createElement('p');
+  p.textContent = (long.length === 1 ? long[0] + ' looks like it includes a surname.' : long.length + ' names look like they include a surname.') + ' Word Labs only needs first names.';
+  const fix = document.createElement('button');
+  fix.type = 'button'; fix.className = 'secondaryBtn inline'; fix.textContent = 'Keep first names only';
+  fix.addEventListener('click', () => {
+    names = WLSetup.firstNamesOnly(names);
+    document.getElementById('namesInput').value = names.join('\n');
+    surnamesOk = true;
+    showNames();
+  });
+  const ok = document.createElement('button');
+  ok.type = 'button'; ok.className = 'linkBtn'; ok.textContent = 'These are all first names';
+  ok.addEventListener('click', () => { surnamesOk = true; showNames(); });
+  box.append(p, fix, ok);
+}
+
+function submitStudents() {
+  let list = names;
+  if (mode === 'numbers') {
+    const n = parseInt(document.getElementById('countInput').value, 10);
+    if (!(n >= 1 && n <= 40)) return showErr('Choose a number from 1 to 40.');
+    list = WLSetup.numberedNames(n);
+  } else {
+    if (!list.length) return showErr('Type or paste at least one first name, or choose Start without names.');
+    if (!document.getElementById('nameCheck').hidden) {
+      document.querySelector('#nameCheck button').focus();
+      return showErr('Check the names above first.');
+    }
+    const same = WLSetup.duplicates(list);
+    if (same.length) return showErr('More than one student is called ' + same.join(', ') + '. Add an initial (like ' + same[0] + ' B) so each student can find their own name.');
+  }
+  return saving('Adding...', async () => {
+    students = await WordLabData.addStudentsBulk(classId, list);
+    renderStep(3);
+  });
+}
+
+const box = document.getElementById('stepContainer');
+box.addEventListener('submit', e => { e.preventDefault(); e.target.id === 'classForm' ? submitClass() : submitStudents(); });
+box.addEventListener('input', e => { if (e.target.id === 'namesInput') { showErr(''); readNames(e.target.value); } });
+box.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b && b.dataset.mode !== mode) { mode = b.dataset.mode; names = []; renderStep(2); } });
+box.addEventListener('keydown', e => { if (e.target.classList.contains('fileLink') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); document.getElementById('csvFile').click(); } });
+box.addEventListener('change', async e => {
+  if (e.target.id !== 'csvFile' || !e.target.files[0]) return;
+  const text = await e.target.files[0].text();
+  readNames(text);
+  // Only the first names go in the box, never the rest of the file
+  document.getElementById('namesInput').value = names.join('\n');
+  if (!names.length) showErr("We couldn't find any names in that file. Try pasting them instead.");
+});
+
+(async function () {
+  if (!(await WordLabData.requireTeacherAuth())) return;
+  const classes = await WordLabData.getClasses();
+  const teacher = await WordLabData.getTeacherRecord();
+  if (teacher && teacher.school_id) {
+    schoolId = teacher.school_id;
+    const { data } = await WordLabData._sb().from('schools').select('name').eq('id', schoolId).maybeSingle();
+    if (data && data.name && data.name !== 'My School') schoolName = data.name;
+  }
+  if (!classes.length) return renderStep(1);
+
+  // Pick up a class that was made but never got its students
+  for (const c of classes) {
+    const mine = await WordLabData.getClassTeacherIds(c.id);
+    if (c.students.some(s => !mine.includes(s.id))) continue;
+    classId = c.id; className = c.name; classCode = c.class_code;
+    return renderStep(2);
+  }
+  window.location.href = 'dashboard.html';
+})().catch(e => {
+  console.error('onboarding failed to load', e);
+  document.getElementById('stepContainer').innerHTML = '<div class="card"><h1 class="stepTitle">This page didn\'t load</h1><p class="stepSub">Check your internet connection, then refresh the page.</p></div>';
+});
+</script>
+<div class="footer">
+  <div class="footer-inner">
+    <div class="footer-note">🧪 Word Labs Education · ABN 62 528 046 944 · <a href="landing.html">Home</a> · <a href="about.html">About</a> · <a href="for-schools.html">For schools</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="pricing.html">Pricing</a> · <a href="mailto:nick@wordlabs.app">Contact</a></div>
+  </div>
+</div>
+</body>
+</html>
